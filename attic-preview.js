@@ -5,6 +5,7 @@ const filmToggle = filmDialog.querySelector('.film-toggle');
 const filmSeek = filmDialog.querySelector('.film-seek');
 const filmTime = filmDialog.querySelector('.film-time');
 const filmError = filmDialog.querySelector('.film-error');
+const filmCredits = filmDialog.querySelector('.film-credits');
 let filmOpener;
 let playbackRequest = 0;
 
@@ -45,7 +46,11 @@ for (const button of document.querySelectorAll('[data-film-src]')) {
     filmOpener = button;
     filmTitle.textContent = button.dataset.filmTitle;
     filmVideo.setAttribute('aria-label', button.dataset.filmTitle);
-    filmVideo.src = button.dataset.filmSrc;
+    const portraitSource = button.dataset.filmMobileSrc;
+    filmCredits.hidden = button.dataset.filmSrc !== 'wormholes-1-0-desktop.mp4';
+    const usePortrait = portraitSource && matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
+    filmDialog.style.removeProperty('--film-ratio');
+    filmVideo.src = usePortrait ? portraitSource : button.dataset.filmSrc;
     filmDialog.showModal();
     updateFilmControls();
     playFilm();
