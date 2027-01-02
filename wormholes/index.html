@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wormholes VR · DATA RIOT</title>
+  <base href="/wormholes/">
+  <style>
+    * { box-sizing: border-box; }
+    body { background:#091018; color:#f0f3f5; font:14px Bahnschrift, system-ui, sans-serif; margin:0; }
+    #view { width:100vw; height:100vh; display:block; }
+    [hidden] { display:none !important; }
+    #notice { position:absolute; inset:44% 0 auto; text-align:center; color:#b9c9d6; }
+    #controls { position:absolute; inset:auto 0 0; padding:34px 18px 14px; background:linear-gradient(transparent,#070a10ea 38%,#070a10); }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+    .top { align-items:baseline; margin-bottom:5px; }
+    #world { font-size:clamp(20px,4vw,36px); margin:0; text-shadow:0 2px 6px #000; }
+    #chapter, #clock, #fps { font:12px Consolas, monospace; color:#99e7ed; }
+    #fps { margin-left:auto; }
+    #position { display:block; width:100%; margin:4px 0 9px; accent-color:#35e5e9; }
+    button,select { color:#e7edf3; background:#141c27; border:1px solid #48596d; padding:7px 10px; font:inherit; border-radius:6px; }
+    button { cursor:pointer; }
+    #play { color:#35e5e9; border-color:#4b818c; }
+    button:hover,select:hover { border-color:#35e5e9; }
+    button:disabled { opacity:.45; cursor:default; }
+    button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #35e5e9; outline-offset:2px; }
+    #clock { margin-left:auto; }
+    :fullscreen #controls { display:none; }
+    body[data-quest] #flight-view { position:relative; height:100dvh; }
+    #controller-guide { display:none; }
+    body[data-quest] #controller-guide { display:block; padding:24px clamp(18px,4vw,48px) 32px; }
+    #controller-guide h2 { font-size:20px; margin:0 0 16px; }
+    #controller-guide dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:20px; margin:0; }
+    #controller-guide dt, #controls a { color:#35e5e9; font-weight:600; }
+    #controller-guide dd { margin:6px 0 0; line-height:1.55; color:#d5e0eb; }
+  body[data-speaker-input] {
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  font: 16px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+#speaker-panel {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  background: #10151c;
+  border-bottom: 1px solid #3c4757;
+}
+#speaker-panel strong { color: #35e5e9; letter-spacing: 1px; }
+#speaker-panel a { color: #99e7ed; }
+#speaker-panel button { min-height: 44px; font-weight: 600; }
+#speaker-toggle { color: #35e5e9; border-color: #4b818c; }
+#xr-enter { background: #35e5e9; color: #061820; padding-inline: 22px; }
+#speaker-signal { color: #c9d8e6; font-size: 15px; }
+#speaker-level { display: block; width: 100%; height: 12px; margin-bottom: 3px; }
+#speaker-level::-webkit-meter-bar { background: #263545; border: 0; border-radius: 6px; }
+#speaker-level::-webkit-meter-optimum-value { background: #35e5e9; }
+body[data-speaker-input] #flight-view { height: auto; min-height: 0; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; }
+#controls { padding: 20px 18px 10px; font-size: 15px; }
+#controls input[type=range] { accent-color: #35e5e9; }
+#controls label { display: inline-flex; align-items: center; gap: 6px; }
+#controls label input, #xr-speed { width: clamp(70px, 9vw, 154px); }
+#world { font-size: clamp(19px, 2.4vw, 32px); }
+#chapter { font: 600 15px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+#xr-status:empty { display: none; }
+#xr-status { color: #b7c9d9; font-size: 13px; }
+body[data-speaker-input] #controller-guide {
+  padding: clamp(10px, 1.8dvh, 22px) 2vw;
+  background: #10151c;
+  border-top: 1px solid #3c4757;
+}
+#controller-guide h2 { font-size: clamp(18px, 2.6dvh, 24px); margin: 0 0 10px; }
+#controller-guide dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+#controller-guide dl > div { position: relative; padding-left: 68px; min-height: 60px; }
+#controller-guide dt { font-size: clamp(15px, 1.35vw, 19px); }
+#controller-guide dd { margin-top: 4px; font-size: clamp(14px, 1.18vw, 17px); line-height: 1.35; }
+#controller-guide dt::before {
+  content: attr(data-symbol);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #152030 32%, #314153 34%, #0c111a 42%, #273343 44%, #141c27 65%);
+  border: 1px solid #526375;
+  color: #35e5e9;
+  font-size: 28px;
+}
+@media (max-width: 1050px) {
+  #controller-guide dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+  #speaker-panel { padding: 8px 12px; gap: 10px; }
+  #speaker-panel strong span { display: none; }
+}
+@media (max-width: 580px) {
+  #speaker-panel { grid-template-columns: 1fr auto auto; }
+  #speaker-panel strong { grid-row: 1; grid-column: 1 / 3; }
+  #speaker-panel a { grid-row: 1; grid-column: 3; text-align: right; }
+  #speaker-toggle { grid-column: 1 / 3; }
+  #speaker-signal { grid-column: 1 / -1; grid-row: 3; }
+  #controls { padding: 10px; font-size: 13px; }
+  #controls button { padding: 6px; }
+  #controls .row { gap: 5px; }
+  #controller-guide dl { gap: 10px; }
+  #controller-guide dl > div { padding-left: 0; min-height: 0; }
+  #controller-guide dt::before { position: static; display: inline-grid; vertical-align: middle;
+    width: 30px; height: 30px; font-size: 19px; margin-right: 5px; }
+  #controller-guide dt, #controller-guide dd { font-size: 14px; }
+  #controller-guide h2 { margin-bottom: 5px; }
+}
+@media (max-height: 600px) and (min-width: 581px) {
+  #speaker-panel { padding-block: 5px; }
+  #controller-guide h2 { margin-bottom: 4px; }
+  #controller-guide dl { gap: 6px 12px; }
+  #controller-guide dt, #controller-guide dd { font-size: 13px; }
+  #controller-guide dl > div { min-height: 0; padding-left: 46px; }
+  #controller-guide dt::before { position: absolute; width: 36px; height: 36px; font-size: 20px; }
+  #controls { padding: 8px 10px; font-size: 13px; }
+  #controls button { padding: 4px 6px; }
+  #controls .row { gap: 5px; }
+  #position { margin-block: 2px; }
+}
+@media (max-height: 480px) and (min-width: 581px) {
+  #speaker-panel { gap: 6px; }
+  #speaker-panel button { min-height: 36px; padding-inline: 8px; }
+  #speaker-signal { font-size: 13px; }
+  #controller-guide h2 { font-size: 15px; }
+  body[data-speaker-input] #controller-guide { padding-block: 5px; }
+  #controller-guide dd { margin-top: 1px; }
+  #controls .top { margin-bottom: 0; }
+  #controls { padding-block: 4px; }
+}
+
+  </style>
+</head>
+<body data-quest data-speaker-input data-autostart-vr>
+<header id="speaker-panel">
+  <strong>DATA RIOT <span> / TCK07</span></strong>
+  <button id="speaker-toggle">Listen to speaker</button>
+  <div id="speaker-signal">
+    <meter id="speaker-level" aria-label="Speaker level" min="0" max="1" value="0"></meter>
+    <output id="speaker-status" role="status">Microphone off</output>
+  </div>
+  <button id="xr-enter" disabled>Enter VR</button>
+  <a href="/">Home</a>
+</header>
+
+  <div id="flight-view">
+  <canvas id="view" aria-label="Wormhole flight"></canvas>
+  <p id="notice" role="status">Loading the Wormholes journey…</p>
+  <section id="controls" aria-label="Flight controls" hidden>
+    <div class="row top"><h1 id="world"></h1><span id="chapter"></span><output id="fps" aria-label="Frame rate"></output></div>
+    <input id="position" type="range" min="0" step="1" value="0" aria-label="Journey position">
+    <div class="row">
+      <button id="play">Start flight</button><button id="restart">Restart</button>
+      <button id="back" aria-label="Previous wormhole">←</button><button id="next" aria-label="Next wormhole">→</button>
+      <select hidden id="mode" aria-label="Wormhole switching">
+        <option value="timed">60-second sequence</option><option value="follow">Follow music changes</option>
+      </select>
+      <button id="xr-comfort" aria-pressed="true">Low motion on</button><label for="xr-speed">Travel speed</label><input id="xr-speed" type="range" min=".5" max="1.5" step=".1" value="1" aria-label="VR speed"><span id="xr-status" role="status"></span><output id="clock">0:00 / 22:00</output>
+    </div>
+  </section>
+  </div>
+  <section id="controller-guide" aria-labelledby="controller-title">
+    <h2 id="controller-title">Quest 3 controllers</h2>
+    <dl>
+      <div>
+        <dt data-symbol="↔">Right thumbstick · Roll 360°</dt>
+        <dd>Hold left or right to roll. Release to hold your angle. Press to level out.</dd>
+      </div>
+      <div>
+        <dt data-symbol="↕">Right thumbstick · Travel speed</dt>
+        <dd>Up or A to fly faster. Down or B to slow down.</dd>
+      </div>
+      <div>
+        <dt data-symbol="↕">Left thumbstick · Wall speed</dt>
+        <dd>Up or X for faster walls. Down or Y for slower walls.</dd>
+      </div>
+      <div>
+        <dt data-symbol="Ⅱ">Either controller</dt>
+        <dd>Trigger to pause or resume. Side grip to toggle low motion.</dd>
+      </div>
+    </dl>
+  </section>
+  <script defer src="flight.js?v=4a4852765505"></script>
+</body>
+</html>

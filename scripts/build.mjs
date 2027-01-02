@@ -1,4 +1,4 @@
-import { mkdir, readdir, copyFile, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { approved, cacheTestUrl, checkSocialMetadata } from './check-social-metadata.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -26,4 +26,5 @@ await writeFile(new URL('share-v20261119.html', output), versioned);
 for (const file of ['index.html', 'watch.html', 'sound-lab.html']) await rm(new URL(file, output), { force: true });
 // Preserve the already-published image URL for existing social cards.
 await copyFile(new URL('social-preview-20261119.jpg', root), new URL('sound-lab-preview.jpg', output));
+await cp(new URL('wormholes/', root), new URL('wormholes/', output), { recursive: true });
 console.log('Built the public Data Riot files in dist/.');

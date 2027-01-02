@@ -10,7 +10,9 @@
       "destination": "/share-v20261119.html"
     },
     { "source": "/", "destination": "/homepage.html" },
-    { "source": "/index.html", "destination": "/homepage.html" }
+    { "source": "/index.html", "destination": "/homepage.html" },
+    { "source": "/wormholes", "destination": "/wormholes/index.html" },
+    { "source": "/wormholes/", "destination": "/wormholes/index.html" }
   ],
   "redirects": [
     { "source": "/watch", "destination": "/", "permanent": true },
