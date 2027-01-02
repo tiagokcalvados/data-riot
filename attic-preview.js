@@ -40,22 +40,28 @@ async function playFilm() {
   if (request === playbackRequest) updateFilmControls();
 }
 
-for (const button of document.querySelectorAll('[data-film-src]')) {
-  button.addEventListener('click', () => {
-    if (filmDialog.open) return;
-    filmOpener = button;
-    filmTitle.textContent = button.dataset.filmTitle;
-    filmVideo.setAttribute('aria-label', button.dataset.filmTitle);
-    const portraitSource = button.dataset.filmMobileSrc;
-    filmCredits.hidden = button.dataset.filmSrc !== 'wormholes-1-0-desktop.mp4';
-    const usePortrait = portraitSource && matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
-    filmDialog.style.removeProperty('--film-ratio');
-    filmVideo.src = usePortrait ? portraitSource : button.dataset.filmSrc;
-    filmDialog.showModal();
-    updateFilmControls();
-    playFilm();
-  });
+function openFilm(button, opener = button) {
+  if (filmDialog.open) return;
+  filmOpener = opener;
+  filmTitle.textContent = button.dataset.filmTitle;
+  filmVideo.setAttribute('aria-label', button.dataset.filmTitle);
+  const portraitSource = button.dataset.filmMobileSrc;
+  filmCredits.hidden = button.dataset.filmSrc !== 'wormholes-1-0-desktop.mp4';
+  const usePortrait = portraitSource && matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
+  filmDialog.style.removeProperty('--film-ratio');
+  filmVideo.src = usePortrait ? portraitSource : button.dataset.filmSrc;
+  filmDialog.showModal();
+  updateFilmControls();
+  playFilm();
 }
+
+for (const button of document.querySelectorAll('[data-film-src]')) {
+  button.addEventListener('click', () => openFilm(button));
+}
+const story = document.getElementById('ai-story');
+story?.addEventListener('click', () => {
+  openFilm(document.getElementById('1-year-with-ai').querySelector('button'), story);
+});
 
 filmDialog.querySelector('.film-close').addEventListener('click', () => filmDialog.close());
 filmDialog.addEventListener('close', () => {
